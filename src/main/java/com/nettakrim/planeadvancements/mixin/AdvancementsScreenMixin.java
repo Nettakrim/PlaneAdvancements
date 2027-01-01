@@ -96,7 +96,7 @@ public abstract class AdvancementsScreenMixin extends Screen implements Fullscre
     }
 
     @Inject(at = @At("HEAD"), method = "extractRenderState")
-    void merge(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+    void merge(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if(selectedTab != null) {
             if (PlaneAdvancementsClient.isMergedAndSpring()) {
                 ((AdvancementTabInterface)selectedTab).planeAdvancements$setMerged(tabs.values());
@@ -107,8 +107,8 @@ public abstract class AdvancementsScreenMixin extends Screen implements Fullscre
     }
 
     @Inject(at = @At("TAIL"), method = "extractRenderState")
-    void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
-        PlaneAdvancementsClient.renderUI(graphics, mouseX, mouseY, a);
+    void render(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        PlaneAdvancementsClient.renderUI(graphics);
     }
 
     @Inject(at = @At("TAIL"), method = "init")

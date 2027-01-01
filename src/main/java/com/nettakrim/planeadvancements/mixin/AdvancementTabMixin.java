@@ -1,8 +1,12 @@
 package com.nettakrim.planeadvancements.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.nettakrim.planeadvancements.*;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -36,10 +40,8 @@ public abstract class AdvancementTabMixin implements AdvancementTabInterface {
     @Shadow private double scrollX;
     @Shadow private double scrollY;
 
-    @Shadow private boolean centered;
-
     @Shadow @Final private AdvancementsScreen screen;
-    @Unique private int temperature;
+    @Unique private int temperature = -1;
 
     @Unique private TreeType currentType = TreeType.DEFAULT;
     @Unique private float currentRepulsion = PlaneAdvancementsClient.repulsion;
@@ -49,9 +51,11 @@ public abstract class AdvancementTabMixin implements AdvancementTabInterface {
     @Unique private AdvancementWidget rootBackup = null;
     @Unique private Map<AdvancementHolder, AdvancementWidgetInterface> widgetsBackup = null;
 
+    @Unique private Identifier backgroundOverride = null;
+
     @Inject(at = @At("HEAD"), method = "extractContents")
     private void render(GuiGraphicsExtractor graphics, int windowLeft, int windowTop, CallbackInfo ci) {
-        if (!centered) {
+        if (temperature == -1) {
             planeAdvancements$heatGraph();
             if (PlaneAdvancementsClient.treeType == TreeType.SPRING) {
                 planeAdvancements$centerPan(planeAdvancements$getWidth(), planeAdvancements$getHeight());
@@ -60,11 +64,15 @@ public abstract class AdvancementTabMixin implements AdvancementTabInterface {
 
         if (PlaneAdvancementsClient.isMergedAndSpring()) {
             if (PlaneAdvancementsClient.mergedTreeNeedsUpdate) {
-                AdvancementCluster.initialiseTree(planeAdvancements$getRoot());
+                if (AdvancementCluster.initialiseTree(planeAdvancements$getRoot())) {
+                    planeAdvancements$heatGraph();
+                }
                 PlaneAdvancementsClient.mergedTreeNeedsUpdate = false;
             }
         } else if (treeNeedsUpdate) {
-            AdvancementCluster.initialiseTree(planeAdvancements$getRoot());
+            if (AdvancementCluster.initialiseTree(planeAdvancements$getRoot())) {
+                planeAdvancements$heatGraph();
+            }
             treeNeedsUpdate = false;
         }
 
@@ -109,6 +117,11 @@ public abstract class AdvancementTabMixin implements AdvancementTabInterface {
                 }
             }
         }
+    }
+
+    @WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V"), method = "extractContents")
+    private void replaceBackground(GuiGraphicsExtractor instance, GuiPipeline guiPipeline, Identifier texture, int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight, Operation<Void> original) {
+        original.call(instance, guiPipeline, PlaneAdvancementsClient.isMergedAndSpring() ? backgroundOverride : texture, x, y, u, v, width, height, textureWidth, textureHeight);
     }
 
     @ModifyReturnValue(at = @At("RETURN"), method = "getTitle")
@@ -248,6 +261,7 @@ public abstract class AdvancementTabMixin implements AdvancementTabInterface {
 
         rootBackup = root;
         root = newRoot;
+        backgroundOverride = PlaneAdvancementsClient.mergedDisplay.background().get().texturePath();
 
         planeAdvancements$centerPan(planeAdvancements$getWidth(), planeAdvancements$getHeight());
 

@@ -95,8 +95,8 @@ public class BetterAdvancementsScreenMixin extends Screen {
     }
 
     @Inject(at = @At("TAIL"), method = "extractRenderState")
-    void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
-        PlaneAdvancementsClient.renderUI(graphics, mouseX, mouseY, a);
+    void render(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        PlaneAdvancementsClient.renderUI(graphics);
     }
 
     @ModifyExpressionValue(at = @At(value = "INVOKE", target = "Ljava/util/Map;size()I"), method = "renderWindow")
@@ -108,7 +108,7 @@ public class BetterAdvancementsScreenMixin extends Screen {
     }
 
     @Inject(at = @At("HEAD"), method = "extractRenderState")
-    void merge(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+    void merge(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         AdvancementTabInterface selectedTab = getSelectedTab();
         if(selectedTab != null) {
             if (PlaneAdvancementsClient.isMergedAndSpring()) {

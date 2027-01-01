@@ -69,11 +69,15 @@ public abstract class BetterAdvancementTabMixin implements AdvancementTabInterfa
 
         if (PlaneAdvancementsClient.isMergedAndSpring()) {
             if (PlaneAdvancementsClient.mergedTreeNeedsUpdate) {
-                AdvancementCluster.initialiseTree(planeAdvancements$getRoot());
+                if (AdvancementCluster.initialiseTree(planeAdvancements$getRoot())) {
+                    planeAdvancements$heatGraph();
+                }
                 PlaneAdvancementsClient.mergedTreeNeedsUpdate = false;
             }
         } else if (treeNeedsUpdate) {
-            AdvancementCluster.initialiseTree(planeAdvancements$getRoot());
+            if (AdvancementCluster.initialiseTree(planeAdvancements$getRoot())) {
+                planeAdvancements$heatGraph();
+            }
             treeNeedsUpdate = false;
         }
 
@@ -131,7 +135,7 @@ public abstract class BetterAdvancementTabMixin implements AdvancementTabInterfa
     }
 
     @Inject(at = @At("TAIL"), method = "scroll")
-    private void fixPan(double x, double y, int width, int height, CallbackInfo ci) {
+    private void fixPan(double x, double y, int width, int height, float zoom, CallbackInfo ci) {
         if (PlaneAdvancementsClient.treeType != TreeType.SPRING) {
             return;
         }

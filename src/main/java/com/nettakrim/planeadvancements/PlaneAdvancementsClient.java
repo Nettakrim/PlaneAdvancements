@@ -141,14 +141,14 @@ public class PlaneAdvancementsClient implements ClientModInitializer {
 		mergedButton.setFocused(false);
 	}
 
-	public static void renderUI(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float tickDelta) {
-		treeButton.extractRenderState(graphics, mouseX, mouseY, tickDelta);
+	public static void renderUI(GuiGraphicsExtractor graphics) {
+		treeButton.extractRenderState(graphics);
 		if (treeType == TreeType.SPRING) {
-			lineButton.extractRenderState(graphics, mouseX, mouseY, tickDelta);
-			repulsionSlider.extractRenderState(graphics, mouseX, mouseY, tickDelta);
-			mergedButton.extractRenderState(graphics, mouseX, mouseY, tickDelta);
+			lineButton.extractRenderState(graphics);
+			repulsionSlider.extractRenderState(graphics);
+			mergedButton.extractRenderState(graphics);
 		} if (treeType == TreeType.GRID) {
-			gridWidthSlider.extractRenderState(graphics, mouseX, mouseY, tickDelta);
+			gridWidthSlider.extractRenderState(graphics);
 		}
 	}
 

@@ -282,14 +282,17 @@ public class AdvancementCluster {
         return ((1 << size)-1) * (1 << position);
     }
 
-    public static void initialiseTree(AdvancementWidgetInterface root) {
+    public static boolean initialiseTree(AdvancementWidgetInterface root) {
         Vector2f rootPos = root.planeAdvancements$getTreePos();
         if (!Float.isNaN(rootPos.x) && !Float.isNaN(rootPos.y)) {
             // recursively search for uninitialised children
+            boolean found = false;
             for (AdvancementWidgetInterface child : root.planeAdvancements$getChildren()) {
-                initialiseTree(child);
+                if (initialiseTree(child)) {
+                    found = true;
+                }
             }
-            return;
+            return found;
         }
 
         Stack<TreeNode> solve = new Stack<>();
@@ -324,7 +327,6 @@ public class AdvancementCluster {
                     validSiblings = -validSiblings;
                 }
                 Vector2f v = rootParent.planeAdvancements$getTreePos().sub(validSibling.planeAdvancements$getTreePos(), new Vector2f());
-                PlaneAdvancementsClient.LOGGER.info(validSiblings+" "+v);
                 rootAngle = (float) Mth.atan2(v.y, v.x) + Mth.PI/validSiblings;
             }
 
@@ -337,6 +339,8 @@ public class AdvancementCluster {
         while (!solve.isEmpty()) {
             solve.pop().arcChildren(solve);
         }
+
+        return true;
     }
 
     private record TreeNode(AdvancementWidgetInterface widget, float angle) {
